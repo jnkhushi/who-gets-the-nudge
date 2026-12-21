@@ -111,7 +111,7 @@ Two-sided alpha 0.05, power 80%, using the measured spend variance. The file has
 # Version 2: segment hypotheses and policies locked
 
 **Added after reading Half A by segment, and before reading any Half B outcome.** Half A output: `reports/half_a_exploration.csv`
-(all 5 attributes, 52 estimates, nothing omitted). Everything in Version 1 still applies.
+(all 5 attributes, 48 estimates, nothing omitted). Everything in Version 1 still applies.
 
 ## Confirmatory segment hypotheses (tested on Half B, Holm across the three)
 
