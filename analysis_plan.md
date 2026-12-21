@@ -105,3 +105,37 @@ Two-sided alpha 0.05, power 80%, using the measured spend variance. The file has
 ## Seed
 
 20080320 for every random step.
+
+---
+
+# Version 2: segment hypotheses and policies locked
+
+**Added after reading Half A by segment, and before reading any Half B outcome.** Half A output: `reports/half_a_exploration.csv`
+(all 5 attributes, 52 estimates, nothing omitted). Everything in Version 1 still applies.
+
+## Confirmatory segment hypotheses (tested on Half B, Holm across the three)
+
+Metric: visit rate. Spend is reported next to it, but half-sample segments are too small to test spend interactions with useful power.
+
+| ID | Hypothesis | Contrast tested | Half A estimate |
+|---|---|---|---|
+| S1 (from H3) | The women's email lifts visits more among women's-only buyers than among men's-only buyers | arm x segment, women's vs none | +8.4 vs +1.1 points |
+| S2 (from H3) | The men's email lifts visits more among customers who bought both lines than among everyone else | arm x segment, men's vs none | +12.4 points among "both"; +6.4 and +8.4 in the other two groups |
+| S3 (from H4) | The men's email lifts visits less among new customers than among established ones | arm x segment, men's vs none | +7.4 vs +8.4 points |
+
+S3 is a weak lead: its Half A gap is about the size of its standard error. It is included because H4 was a starting hypothesis, not because
+Half A made it look good. A non-significant S3 will be read as "not shown", not as "no difference".
+
+## Policies: what Half A did to the plan
+
+The Version 1 rule (best arm per affinity group at 40% margin, $0.10 cost) selects **the men's email in all three groups**.
+The learned targeted policy is therefore identical to "men's email to everyone". That is a result, and it is reported as one.
+
+Two alternatives are added so the targeting question still gets a real test. Both are fixed now:
+
+- **Policy 4, selective send:** men's email only to groups whose Half A spend interval against no email excludes zero
+  (women's-only buyers and buyers of both lines). Men's-only buyers get nothing.
+- **Policy 5, matched creative:** women's email to women's-only buyers, men's email to everyone else.
+  This is the policy most marketers would guess (H3).
+
+Decision rule unchanged: either one replaces the best blanket policy only if the CI of the difference on Half B is above zero.
