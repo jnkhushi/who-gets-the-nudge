@@ -101,7 +101,7 @@ def main():
         cost_ceiling={k: cost_ceiling(pv_all, k, c.BASE_MARGIN) for k in ("mens_all", "womens_all")},
         group_baselines=group_baselines(df), creative_by_half=creative_by_half(df),
     )
-    c.RESULTS_JSON.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8")
+    c.RESULTS_JSON.write_text(json.dumps(results, indent=1) + "\n", encoding="utf-8", newline="\n")
     return results
 
 
