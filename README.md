@@ -1,7 +1,10 @@
 # Who should get the nudge?
 
-**Decision: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet.**
+**Khushi Jain** · Product analytics case study: experiment readout and targeting decision · SQL (DuckDB), Python, Streamlit
+
+**Recommendation: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet: it was not shown to earn more.**
 The $0.19 limit assumes the business keeps 40% of each dollar spent. Margin and send cost are not in the data, so check both first.
+The case rests on all 64,000 customers; [on the held-out half alone it is not conclusive](#how-the-pre-written-rule-turned-out).
 
 A retailer randomly split 64,000 past customers into three groups: a men's merchandise email, a women's merchandise email, or no email.
 This project works out whether the emails caused extra spending, for whom, and whether choosing recipients beats emailing everyone.
@@ -18,14 +21,22 @@ This project works out whether the emails caused extra spending, for whom, and w
 
 All six results hold after Holm correction for testing six things at once.
 
-1. **The men's email is the better email.** It brought in $0.35 more per customer than the women's (interval $0.03 to $0.66).
-2. **The extra money comes from more buyers, not bigger baskets.** Buyers spent about $114 each with or without the men's email.
+1. **The men's email looks stronger.** It brought in $0.35 more per customer than the women's. The interval ($0.03 to $0.66) only just clears zero, and
+   this comparison was planned as descriptive, outside the six corrected tests.
+2. **The extra money appears to come from more buyers, not bigger baskets.** Buyers spent about $114 each with or without the men's email.
 3. **Matching the email to past purchases changes visits, but not provably spend.** The women's email raised visits 5.3 points more
    among past women's-only buyers than among men's-only buyers. The matching difference in spend was $0.14, with an interval from −$0.54 to $0.82.
 4. **Targeting did not clearly beat the simple policy.** On customers held out from its design, the matched policy earned $50 more per 1,000
    than the men's email for everyone, but the interval runs from −$32 to $133.
 
 ![Profit by policy](reports/figures/policies.png)
+
+| Hypothesis in the plan | Result |
+|---|---|
+| H1. Both emails raise visits | **Supported** |
+| H2. Visits rise by a larger percentage than spend | **Not supported.** With the men's email visits rose 72% and spend 118%; with the women's, 43% and 65% |
+| H3. A matching email works better | **Supported for visits, not shown for spend** |
+| H4. New customers respond differently | **Not shown.** 0.6 points in visits, interval −1.3 to 2.4 |
 
 ## Why the recommendation has a condition
 
@@ -34,10 +45,19 @@ All six results hold after Holm correction for testing six things at once.
 At a 40% margin the men's email breaks even at $0.31 per send, and its 95% interval stays above zero up to $0.19.
 The number that matters is the all-in cost, including creative work and people who unsubscribe, not only the delivery fee.
 
-**One result cuts against the recommendation.** My pre-written rule asked for a profit interval above zero. Using all 64,000 customers, the men's email
-passes: $207 per 1,000 customers, interval $94 to $321. On the held-out half alone it just misses: $128, interval −$13 to $275.
-I rely on all customers because "email everyone" was not designed on any part of the data, so there is nothing to hold out from.
-The plan did not spell this out, and I made that call after seeing both numbers.
+## How the pre-written rule turned out
+
+The [plan](analysis_plan.md) set two conditions at a 40% margin and $0.10 per send, and said policies would be compared on the held-out half:
+
+| Condition | Held-out half | All customers |
+|---|---|---|
+| A policy's profit interval against no email is above zero | Men's to everyone: **no**, −$13 to $275. Matched: **yes**, $33 to $329 | Men's to everyone: **yes**, $94 to $321. Matched: **yes**, $97 to $324 |
+| Targeting replaces the simple policy only if its *lead* is above zero | **No**, −$32 to $133 | **No**, −$69 to $76 |
+
+Read strictly, the held-out half does not settle it: the simple policy just misses, and the matched policy pays but does not prove it beats the simple one.
+I recommend the simple policy because "email everyone" was not designed on any part of the data, so all customers give its best estimate, and the
+plan already used all customers for overall effects. The plan did not say this for policies, and **I made that call after seeing both numbers.**
+A stricter reader could reasonably ask for the follow-up test first.
 
 ## Can the experiment be trusted?
 
@@ -68,7 +88,7 @@ the two halves of the data disagree about the answer. Detecting a $0.50 differen
 
 - **App:** readout, targeting simulator with your own cost and margin, and a power calculator. It runs locally; it is not deployed yet.
 - [Memo](reports/memo.md) ([PDF](reports/memo.pdf)) · [Plain-language methods](docs/appendix_methods.md) ·
-  [Notebook](notebooks/01_experiment_readout.ipynb) · [Interview preparation](docs/interview_prep.md) · [Data source](docs/data_source.md)
+  [Notebook](notebooks/01_experiment_readout.ipynb) · [Data source](docs/data_source.md)
 
 ![Targeting simulator](reports/figures/app_simulator.jpg)
 

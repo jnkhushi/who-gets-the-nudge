@@ -5,5 +5,8 @@ textColor = "#191919"
 backgroundColor = "#ffffff"
 secondaryBackgroundColor = "#f6f6f6"
 
+[client]
+toolbarMode = "viewer"
+
 [browser]
 gatherUsageStats = false

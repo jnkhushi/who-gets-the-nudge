@@ -6,6 +6,7 @@
 
 **Send the men's email to all customers if a send costs less than about $0.19 all-in. Do not invest in targeting yet.**
 The limit assumes a 40% margin. Finance should confirm the margin, and lifecycle marketing the true cost of a send, before launch.
+The case rests on all 64,000 customers. On the held-out half alone it is not conclusive (see Risks).
 
 ## Question and design
 
@@ -26,7 +27,8 @@ deviations. No values are missing or contradictory.
 | Visit rate | +7.7 points (7.0 to 8.3) | +4.5 points (3.9 to 5.2) |
 | Conversion rate | +0.68 points (0.50 to 0.86) | +0.31 points (0.15 to 0.47) |
 
-Brackets are 95% intervals. All six pass Holm correction. The men's gain comes from more people buying; the average order did not grow.
+Brackets are 95% intervals. All six pass Holm correction. The men's gain appears to come from more people buying; the
+average order did not grow. The men's email earned $0.35 more spend per customer than the women's ($0.03 to $0.66), a descriptive comparison that only just clears zero.
 
 ![Effects](figures/effects.png)
 
@@ -51,12 +53,13 @@ Profit per 1,000 customers against sending nothing, at a 40% margin and $0.10 pe
 | Email matched to past purchases | $178 ($33 to $329) | $210 ($97 to $324) |
 
 The matched policy has the highest estimate, but its lead over the men's email for everyone is $50 on the held-out half (−$32 to $133) and $3 on
-all customers. That does not justify maintaining two campaigns and a targeting rule.
+all customers. Targeting may be better, but this test does not show it, so it does not yet justify two campaigns and a targeting rule.
 
 ## Risks and limits
 
-- On the held-out half alone, the recommended policy's interval includes zero. The recommendation relies on the full sample because a
-  send-to-everyone policy was not designed on any part of the data. That choice was made after seeing both numbers.
+- The pre-written rule asked for a profit interval above zero, with policies compared on the held-out half. There, the recommended policy just
+  misses (−$13 to $275), while the matched policy passes against no email but not against the men's email. The recommendation relies on
+  the full sample because a send-to-everyone policy was not designed on any part of the data. That choice was made after seeing both numbers.
 - Unsubscribes, fatigue and purchases after two weeks are not measured. They could lower or raise the true value.
 - The test is from 2008 and covers one send. Re-measure before relying on the size of the effect.
 

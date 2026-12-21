@@ -34,7 +34,11 @@ def quoted(results):
     mw = results["mens_vs_womens"]
     readme = [f"{money(mw['diff'])} more", f"{money(mw['lo'])} to {money(mw['hi'])}", f"{money(results['break_even']['mens_all'])} per send",
               f"{money(s1['spend_lo'])} to {money(s1['spend_hi'])}", f"p = {results['omnibus']['p']:.2f}",
-              f"{len(results['balance'])} pre-send traits"]
+              f"{len(results['balance'])} pre-send traits",
+              *[f"visits rose {e.rel_lift['visit', 'mens']:.0%} and spend {e.rel_lift['spend', 'mens']:.0%}",
+                f"{e.rel_lift['visit', 'womens']:.0%} and {e.rel_lift['spend', 'womens']:.0%}"],
+              *[f"{money(x.lo, 0)} to {money(x.hi, 0)}" for x in (m, a.loc["matched"])],
+              f"{money(a.loc['matched'].vs_lo, 0)} to {money(a.loc['matched'].vs_hi, 0)}"]
     return {"README.md": both + readme, "reports/memo.md": both + memo}
 
 

@@ -15,19 +15,20 @@ st.markdown(md(
     f"**Send the men's email to everyone, as long as a send costs less than about "
     f"{dollars(r['cost_ceiling']['mens_all'], 2)}.** It added {dollars(spend.loc['mens', 'diff'], 2)} of spend per customer over two "
     f"weeks (95% interval {dollars(spend.loc['mens', 'lo'], 2)} to {dollars(spend.loc['mens', 'hi'], 2)}). Matching the email to past "
-    f"purchases did not clearly earn more. The cost limit assumes a {c.BASE_MARGIN:.0%} margin, which is not in the data."))
+    f"purchases was not shown to earn more. The cost limit assumes a {c.BASE_MARGIN:.0%} margin, which is not in the data."))
 st.caption("Hillstrom MineThatData e-mail test, 2008: 64,000 customers, each assigned at random to one of three groups.")
 
 st.subheader("What each email changed")
-units = {"spend": (1, "Extra spend per customer ($)", ".2f"), "visit": (100, "Extra visits (points)", ".1f"),
+units = {"spend": (1, "Extra spend ($)", ".2f"), "visit": (100, "Extra visits (points)", ".1f"),
          "conversion": (100, "Extra buyers (points)", ".2f")}
 for col, (metric, (scale, title, fmt)) in zip(st.columns(3), units.items()):
     d = eff[eff.metric == metric].copy()
     d[["diff", "lo", "hi"]] *= scale
     with col:
-        st.markdown(f"**{c.METRICS[metric]}**" + (" (primary metric)" if metric == c.PRIMARY else ""))
+        st.markdown(f"**{c.METRICS[metric]}**" + (" (primary)" if metric == c.PRIMARY else ""))
         st.altair_chart(interval_chart(d, "Email", title, fmt, color="Email"), width="stretch")
-st.caption("Dots are estimates against the no-email group; lines are 95% intervals; the dashed line is no effect.")
+st.caption("Dots are estimates against the no-email group; lines are 95% intervals; the dashed line is no effect. "
+           "Below, p-values are Holm-adjusted for six tests; unadjusted ones are in the notebook.")
 
 t = eff.copy()
 rate = t.metric != "spend"
@@ -40,7 +41,7 @@ st.dataframe(pd.DataFrame({
     "No email": [show(v, k) for v, k in zip(t.mean_control, rate)],
     "Difference": [show(v, k, True) for v, k in zip(t["diff"], rate)],
     "95% interval": [f"{show(a, k, True).removesuffix(' pts')} to {show(b, k, True)}" for a, b, k in zip(t.lo, t.hi, rate)],
-    "Relative lift": t.rel_lift.map("{:+.0%}".format), "p": t.p.map(p_text), "p after Holm": t.p_holm.map(p_text),
+    "Relative lift": t.rel_lift.map("{:+.0%}".format), "p (Holm)": t.p_holm.map(p_text),
 }), hide_index=True, width="stretch")
 
 st.subheader("Can the experiment be trusted?")
@@ -87,6 +88,7 @@ st.subheader("What to keep in mind")
 m, mb = pol.loc["mens_all"], pol_b.loc["mens_all"]
 st.markdown(md(
     f"- At the base assumptions the men's email earns {dollars(m.profit)} per 1,000 customers (95% interval {dollars(m.lo)} to {dollars(m.hi)}) "
-    f"using everyone. On the held-out half alone the interval is {dollars(mb.lo)} to {dollars(mb.hi)}, which includes zero.\n"
+    f"using everyone. On the held-out half alone the interval is {dollars(mb.lo)} to {dollars(mb.hi)}, which includes zero, so it "
+    "misses the pre-written rule there. Using everyone was a judgement made after seeing both results.\n"
     "- Results cover two weeks after one send. Repeat sends, unsubscribes and later spending were not measured.\n"
     "- The test is from 2008. Treat the method as current and the size of the effect as something to re-measure."))

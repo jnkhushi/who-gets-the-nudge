@@ -32,7 +32,7 @@ CUPED input, the same metric in the weeks before the test, is not in this file.
 
 ## Holm correction
 
-**The problem.** Test six things at a 5% error rate and the chance of at least one false alarm can reach 26%.
+**The problem.** Test six independent things at a 5% error rate and the chance of at least one false alarm is about 26%.
 
 **What Holm does.** It sorts the p-values and holds the smallest to the strictest standard (multiplied by 6), the next by 5, and so on. The chance
 of any false alarm stays at or below 5%.

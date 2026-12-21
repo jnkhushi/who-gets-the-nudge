@@ -24,9 +24,9 @@ elif best.lo <= 0:
                "The data cannot rule out a loss."))
 else:
     beats = best.policy == "mens_all" or best.vs_lo > 0
-    st.success(md(f"**{best.label}** has the highest estimate, {dollars(best.profit)} per 1,000 customers, and is profitable against sending "
+    (st.success if beats else st.info)(md(f"**{best.label}** has the highest estimate, {dollars(best.profit)} per 1,000 customers, and is profitable against sending "
                   "nothing." + ("" if beats else " It is **not clearly better** than the men's email to everyone: the interval for the "
-                                f"difference runs from {dollars(best.vs_lo)} to {dollars(best.vs_hi)}.")))
+                                f"difference runs from {dollars(best.vs_lo)} to {dollars(best.vs_hi)}, so an advantage is not shown.")))
 
 st.altair_chart(interval_chart(t.rename(columns={"profit": "diff"}), "label", "Profit per 1,000 customers against sending nothing ($)",
                                ",.0f", height=250, sort=list(t.label)), width="stretch")
