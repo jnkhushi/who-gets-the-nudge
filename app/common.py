@@ -29,6 +29,11 @@ def dollars(v, digits=0):
     return f"{'−' if v < 0 else ''}${abs(v):,.{digits}f}"
 
 
+def md(text):
+    """Escape dollar signs: Streamlit reads a pair of them as a formula."""
+    return text.replace("$", "\\$")
+
+
 def p_text(p):
     return "<0.0001" if p < 0.0001 else f"{p:.4f}"
 

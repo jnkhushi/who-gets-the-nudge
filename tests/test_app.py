@@ -49,3 +49,13 @@ def test_power_page_needs_fewer_customers_for_bigger_effects(metric, slider, val
     at.slider(key=slider).set_value(value).run()
     assert not at.exception
     assert int(at.metric[0].value.replace(",", "")) == pytest.approx(before / 4, rel=0.08)
+
+
+@pytest.mark.parametrize("name", ["readout", "simulator", "power_page"])
+def test_no_unescaped_dollar_pairs(name):
+    """Two bare dollar signs in one text block render as a formula and garble the sentence."""
+    at = page(name)
+    blocks = [*at.markdown, *at.caption, *at.success, *at.info, *at.warning]
+    assert blocks
+    for b in blocks:
+        assert b.value.replace("\\$", "").count("$") < 2, b.value

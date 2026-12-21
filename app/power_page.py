@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import c, results
+from common import md, results
 from nudge.power import n_per_arm_means, n_per_arm_rates
 
 base = results()["group_baselines"]
@@ -22,10 +22,10 @@ power = d.select_slider("Power", [0.7, 0.8, 0.9, 0.95], 0.8, format_func="{:.0%}
 b1, b2 = base[who][arm1], base[who][arm2]
 
 if metric.startswith("Spend"):
-    mde = st.slider("Smallest difference worth detecting ($ per customer)", 0.10, 2.00, 0.50, 0.05, key="mde_spend")
+    mde = st.slider("Smallest difference worth detecting (dollars per customer)", 0.10, 2.00, 0.50, 0.05, key="mde_spend")
     size = lambda m: n_per_arm_means(b1["sd"], b2["sd"], m, alpha, power)
     grid, fmt = [x / 20 for x in range(4, 41)], "$.2f"
-    st.caption(f"Baseline ${b1['spend']:.2f} per customer; standard deviations ${b1['sd']:.2f} and ${b2['sd']:.2f}.")
+    st.caption(md(f"Baseline ${b1['spend']:.2f} per customer; standard deviations ${b1['sd']:.2f} and ${b2['sd']:.2f}."))
 else:
     pts = st.slider("Smallest difference worth detecting (percentage points)", 0.5, 5.0, 1.0, 0.1, key="mde_visit")
     mde = pts / 100

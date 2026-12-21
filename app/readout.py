@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from common import c, dollars, interval_chart, p_text, results
+from common import c, dollars, interval_chart, md, p_text, results
 
 r = results()
 eff = pd.DataFrame(r["effects"])
@@ -11,16 +11,16 @@ pol = pd.DataFrame(r["policy_all"]).set_index("policy")
 pol_b = pd.DataFrame(r["policy_b"]).set_index("policy")
 
 st.title("Which customers should get the email?")
-st.markdown(
+st.markdown(md(
     f"**Send the men's email to everyone, as long as a send costs less than about "
     f"{dollars(r['cost_ceiling']['mens_all'], 2)}.** It added {dollars(spend.loc['mens', 'diff'], 2)} of spend per customer over two "
     f"weeks (95% interval {dollars(spend.loc['mens', 'lo'], 2)} to {dollars(spend.loc['mens', 'hi'], 2)}). Matching the email to past "
-    f"purchases did not clearly earn more. The cost limit assumes a {c.BASE_MARGIN:.0%} margin, which is not in the data.")
+    f"purchases did not clearly earn more. The cost limit assumes a {c.BASE_MARGIN:.0%} margin, which is not in the data."))
 st.caption("Hillstrom MineThatData e-mail test, 2008: 64,000 customers, each assigned at random to one of three groups.")
 
 st.subheader("What each email changed")
-units = {"spend": (1, "Extra spend per customer ($)", ".2f"), "visit": (100, "Extra visits (percentage points)", ".1f"),
-         "conversion": (100, "Extra buyers (percentage points)", ".2f")}
+units = {"spend": (1, "Extra spend per customer ($)", ".2f"), "visit": (100, "Extra visits (points)", ".1f"),
+         "conversion": (100, "Extra buyers (points)", ".2f")}
 for col, (metric, (scale, title, fmt)) in zip(st.columns(3), units.items()):
     d = eff[eff.metric == metric].copy()
     d[["diff", "lo", "hi"]] *= scale
@@ -35,23 +35,23 @@ def show(v, is_rate, signed=False):
     s = "+" if signed and v > 0 else ""
     return f"{s}{v * 100:.2f}" + (" pts" if signed else "%") if is_rate else f"{s}{dollars(v, 2)}"
 st.dataframe(pd.DataFrame({
-    "Metric": t.metric.map(c.METRICS), "Email": t.Email, "Customers": t.n_treat.map("{:,}".format),
+    "Metric": t.metric.map(c.METRICS), "Email": t.Email,
     "Email group": [show(v, k) for v, k in zip(t.mean_treat, rate)],
     "No email": [show(v, k) for v, k in zip(t.mean_control, rate)],
     "Difference": [show(v, k, True) for v, k in zip(t["diff"], rate)],
-    "95% interval": [f"{show(a, k, True)} to {show(b, k, True)}" for a, b, k in zip(t.lo, t.hi, rate)],
+    "95% interval": [f"{show(a, k, True).removesuffix(' pts')} to {show(b, k, True)}" for a, b, k in zip(t.lo, t.hi, rate)],
     "Relative lift": t.rel_lift.map("{:+.0%}".format), "p": t.p.map(p_text), "p after Holm": t.p_holm.map(p_text),
 }), hide_index=True, width="stretch")
 
 st.subheader("Can the experiment be trusted?")
 bal = pd.DataFrame(r["balance"])
 worst = bal[["mens_smd", "womens_smd"]].abs().max().max()
-a, b, d = st.columns(3)
-a.metric("Group sizes (men's / women's / none)", " / ".join(f"{x['customers']:,}" for x in
-         sorted(r["validity"]["arm_counts"], key=lambda x: ["mens", "womens", "none"].index(x["arm"]))))
+sizes = {x["arm"]: f"{x['customers']:,}" for x in r["validity"]["arm_counts"]}
+b, d = st.columns(2)
 b.metric("Sample ratio mismatch test", f"p = {r['srm']['p']:.2f}", help="Below 0.001 would mean the split itself is broken.")
 d.metric("Largest gap in any customer trait", f"{worst:.3f} SD", help="Standardised mean difference. Above 0.1 would be a concern.")
-st.markdown("The groups are the sizes a one-third split should give, and customers looked alike before the send.")
+st.markdown(f"Group sizes are {sizes['mens']} (men's), {sizes['womens']} (women's) and {sizes['none']} (no email), which is what a "
+            "one-third split should give. Customers looked alike before the send.")
 with st.expander("Balance on every pre-send customer trait"):
     st.dataframe(bal.rename(columns={"covariate": "Trait", "control_mean": "No email", "mens_mean": "Men's email",
         "womens_mean": "Women's email", "mens_smd": "Men's gap (SD)", "womens_smd": "Women's gap (SD)"}).round(3),
@@ -85,8 +85,8 @@ st.markdown("Barely. The file has no measure of each customer's spend in the wee
 
 st.subheader("What to keep in mind")
 m, mb = pol.loc["mens_all"], pol_b.loc["mens_all"]
-st.markdown(
+st.markdown(md(
     f"- At the base assumptions the men's email earns {dollars(m.profit)} per 1,000 customers (95% interval {dollars(m.lo)} to {dollars(m.hi)}) "
     f"using everyone. On the held-out half alone the interval is {dollars(mb.lo)} to {dollars(mb.hi)}, which includes zero.\n"
     "- Results cover two weeks after one send. Repeat sends, unsubscribes and later spending were not measured.\n"
-    "- The test is from 2008. Treat the method as current and the size of the effect as something to re-measure.")
+    "- The test is from 2008. Treat the method as current and the size of the effect as something to re-measure."))
