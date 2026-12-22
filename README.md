@@ -1,6 +1,6 @@
 # Who should get the nudge?
 
-**Khushi Jain** · Product analytics case study: experiment readout and targeting decision · SQL (DuckDB), Python, Streamlit
+**Khushi Jain** · Product analytics case study: experiment readout and targeting decision · SQL (DuckDB), Python, Streamlit · [Live app](https://who-should-get-the-nudge-jnkhushi.streamlit.app)
 
 **Recommendation: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet: it was not shown to earn more.**
 The $0.19 limit assumes the business keeps 40% of each dollar spent. Margin and send cost are not in the data, so check both first.
@@ -86,11 +86,12 @@ the two halves of the data disagree about the answer. Detecting a $0.50 differen
 
 ## Explore it
 
-- **App:** readout, targeting simulator with your own cost and margin, and a power calculator. It runs locally; it is not deployed yet.
+- **[Live app](https://who-should-get-the-nudge-jnkhushi.streamlit.app):** five pages covering the experiment, the analysis, customer groups, sending policies under your own margin
+  and cost, and the decision with a planner for the next test. Results come from `reports/`; no raw customer rows are used.
 - [Memo](reports/memo.md) ([PDF](reports/memo.pdf)) · [Plain-language methods](docs/appendix_methods.md) ·
   [Notebook](notebooks/01_experiment_readout.ipynb) · [Data source](docs/data_source.md)
 
-![Targeting simulator](reports/figures/app_simulator.jpg)
+![Targeting strategy page of the app](reports/figures/app_targeting.png)
 
 ## Reproduce it
 
@@ -110,5 +111,5 @@ streamlit run app/streamlit_app.py
 |---|---|
 | `sql/` | One DuckDB file per question: validity, arm metrics, segments, policy value |
 | `src/nudge/` | Statistics, policy value, power, charts |
-| `app/` | Streamlit app; reads `reports/`, never raw customer rows |
+| `app/` | Streamlit app: `views/` has the pages, `ui/` the theme, components and data access. It calculates no statistics of its own |
 | `tests/` | Statistics against reference libraries and simulation, SQL against Python, app behaviour, quoted numbers against results |

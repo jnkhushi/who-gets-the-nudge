@@ -1,9 +1,15 @@
+# Dark is the base. The light theme and all component styling live in app/ui/style.css.
 [theme]
-base = "light"
-primaryColor = "#257de0"
-textColor = "#191919"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f6f6f6"
+base = "dark"
+primaryColor = "#84908b"
+backgroundColor = "#0f1312"
+secondaryBackgroundColor = "#161b1a"
+textColor = "#eaeeec"
+borderColor = "#29312f"
+baseRadius = "5px"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+# Loads the condensed cut that tables and chart labels use
+headingFont = "'IBM Plex Sans Condensed':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap"
 
 [client]
 toolbarMode = "viewer"
