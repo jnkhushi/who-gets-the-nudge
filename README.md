@@ -1,17 +1,31 @@
 # Who should get the nudge?
 
-**Khushi Jain** · Product analytics case study: experiment readout and targeting decision · SQL (DuckDB), Python, Streamlit · [Live app](https://who-should-get-the-nudge-jnkhushi.streamlit.app)
+**Khushi Jain** · Product analytics case study: A/B test analysis and email targeting decision · SQL (DuckDB), Python, Streamlit
+
+**[Open the live app](https://who-should-get-the-nudge-jnkhushi.streamlit.app)** · If it has been idle, press the wake-up button and allow about 30 seconds.
 
 **Recommendation: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet: it was not shown to earn more.**
 The $0.19 limit assumes the business keeps 40% of each dollar spent. Margin and send cost are not in the data, so check both first.
 The case rests on all 64,000 customers; [on the held-out half alone it is not conclusive](#how-the-pre-written-rule-turned-out).
 
 A retailer randomly split 64,000 past customers into three groups: a men's merchandise email, a women's merchandise email, or no email.
-This project works out whether the emails caused extra spending, for whom, and whether choosing recipients beats emailing everyone.
+That makes it an A/B test with three groups. This project works out whether the emails caused extra spending, for whom, and whether choosing recipients beats emailing everyone.
 
-![Effect of each email against no email](reports/figures/effects.png)
+[![Targeting strategy page of the app](reports/figures/app_targeting.png)](https://who-should-get-the-nudge-jnkhushi.streamlit.app)
+
+## What this project covers
+
+| Area | What was done | Where to look |
+|---|---|---|
+| Experiment validity | Sample ratio mismatch, balance between groups, and missing or contradictory values | [SQL 01](sql/01_assignment_and_validity.sql) |
+| A/B test analysis | Effect of each email on visits, conversion and spend, with 95% intervals and Holm correction | [SQL 02](sql/02_arm_metrics.sql), [methods](docs/appendix_methods.md) |
+| Customer segments | Hypotheses chosen on one random half of customers and tested on the other | [Analysis plan](analysis_plan.md), [SQL 03](sql/03_segment_analysis.sql) |
+| Targeting strategy | Profit from five sending policies, including sending nothing, by margin and send cost | [SQL 04](sql/04_policy_value.sql), [memo](reports/memo.md) |
+| Next experiment | The question to test next and the sample size it needs | [What to test next](#what-to-test-next) |
 
 ## What the experiment showed
+
+![Effect of each email against no email](reports/figures/effects.png)
 
 | Against no email, over two weeks | Men's email | Women's email |
 |---|---|---|
@@ -90,8 +104,6 @@ the two halves of the data disagree about the answer. Detecting a $0.50 differen
   and cost, and the decision with a planner for the next test. Results come from `reports/`; no raw customer rows are used.
 - [Memo](reports/memo.md) ([PDF](reports/memo.pdf)) · [Plain-language methods](docs/appendix_methods.md) ·
   [Notebook](notebooks/01_experiment_readout.ipynb) · [Data source](docs/data_source.md)
-
-![Targeting strategy page of the app](reports/figures/app_targeting.png)
 
 ## Reproduce it
 
