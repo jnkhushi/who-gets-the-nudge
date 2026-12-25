@@ -1,8 +1,10 @@
 """The app loads, shows the published numbers, never oversells targeting, and its controls change its answers."""
+import json
 import re
 from html import unescape
 from itertools import product
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -46,6 +48,21 @@ def test_theme_switch_changes_the_colours():
     assert "--bg:#0f1312" in style()
     pick(at, "theme", "Light")
     assert "--bg:#f4f6f4" in style()
+
+
+TITLES = ["Overview", "Experiment analysis", "Customer insights", "Targeting strategy", "Decision workspace"]
+
+
+@pytest.mark.parametrize("title", TITLES[1:])
+def test_phone_menu_is_labelled_and_opens_the_chosen_page(title):
+    """AppTest forgets the current page between runs, so each page is opened from a fresh start."""
+    at = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py"), default_timeout=60).run()
+    menu = lambda: next(w for w in at.selectbox if w.key.startswith("goto_"))
+    assert (menu().label, menu().options, menu().value) == ("Go to page", TITLES, "Overview")
+    menu().set_value(title).run()
+    assert not at.exception
+    assert menu().value == title and menu().key == f"goto_{title}"
+    assert f'<h1 class="t1">{title}</h1>' in html(at)
 
 
 def test_overview_shows_published_group_results(results):
@@ -124,6 +141,25 @@ def test_targeting_is_never_presented_as_proven():
         assert matched.vs_lo <= 0
 
 
+def test_limits_of_the_targeting_result_are_on_the_page(results):
+    held, nxt = results["lead_power"]["held_out"], results["next_test"]
+    seen = text(page("targeting"))
+    for part in ("Not shown does not mean no gain", f"about {money0(held['detectable'])}", f"only {held['power_at_held_out_lead']:.0%} of the time",
+                 "chose the men's email for every group"):
+        assert part in seen
+    seen = text(page("decision"))
+    for part in ("chose the men's email for every group", f"about {nxt['power_at_held_out_gap']:.0%} of the time", "is not a forecast",
+                 "would not prove that targeting has no value", f"{round(nxt['n_for_held_out_gap'], -2):,}"):
+        assert part in seen
+
+
+@pytest.mark.parametrize("outcome", ["Spend", "Visits"])
+def test_percentage_view_does_not_claim_spend_grew_faster(outcome):
+    seen = text(pick(pick(page("analysis"), "pick_metric", outcome), "pick_scale", "Percentage lift"))
+    assert "The data can't say" in seen and "both 95% intervals include zero" in seen
+    assert "46 points (−7 to 121)" in seen
+
+
 def test_decision_shows_the_rule_on_both_samples(results):
     seen = text(page("decision"))
     for key in ("policy_b", "policy_all"):
@@ -156,11 +192,37 @@ def test_every_choice_on_every_page_works(name):
             assert not re.search(r"\b(nan|None|inf)\b", text(at))
 
 
-def test_missing_results_give_a_helpful_message(monkeypatch, tmp_path):
+def test_replaced_result_files_are_read_without_a_restart(monkeypatch, tmp_path, results):
+    """A deployment swaps the files under a running server; old cached values must not survive it."""
     from nudge import config
     from ui import data
-    data.results.clear()
+    out, cells = tmp_path / "results.json", tmp_path / "cells.csv"
+    out.write_text(json.dumps(results), encoding="utf-8")
+    table = pd.read_csv(config.CELLS_CSV)
+    table.to_csv(cells, index=False)
+    monkeypatch.setattr(config, "RESULTS_JSON", out)
+    monkeypatch.setattr(config, "CELLS_CSV", cells)
+    assert data.results()["n"] == results["n"]
+    before = data.scenario(data.EVERYONE, .4, .1), data.profit_interval(data.EVERYONE, "mens_all", .4, .1)
+    assert data.profit_interval(data.EVERYONE, "mens_all", .4, .1) == before[1]
+
+    out.write_text(json.dumps(dict(results, n=results["n"] + 1)), encoding="utf-8")
+    table[table.arm == "none"].assign(spend=0.0).pipe(lambda z: pd.concat([table[table.arm != "none"], z])).to_csv(cells, index=False)
+    assert data.results()["n"] == results["n"] + 1
+    assert data.scenario(data.EVERYONE, .4, .1).profit[0] > before[0].profit[0]
+    assert data.profit_interval(data.EVERYONE, "mens_all", .4, .1)[0] > before[1][0]
+
+
+def test_results_from_an_older_run_give_a_helpful_message(monkeypatch, tmp_path, results):
+    from nudge import config
+    old = tmp_path / "old.json"
+    old.write_text(json.dumps({k: v for k, v in results.items() if k != "lead_power"}), encoding="utf-8")
+    monkeypatch.setattr(config, "RESULTS_JSON", old)
+    assert "run_analysis.py" in page("targeting").error[0].value
+
+
+def test_missing_results_give_a_helpful_message(monkeypatch, tmp_path):
+    from nudge import config
     monkeypatch.setattr(config, "RESULTS_JSON", tmp_path / "missing.json")
     at = page("overview")
-    data.results.clear()
     assert "run_analysis.py" in at.error[0].value and not text(at)

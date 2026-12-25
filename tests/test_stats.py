@@ -83,6 +83,33 @@ def test_power_matches_statsmodels_and_simulation():
     assert np.mean(abs(z) > 1.96) == pytest.approx(0.80, abs=0.02)
 
 
+def test_power_for_a_given_effect_matches_statsmodels_and_the_sample_size_formula():
+    n = power.n_per_arm_means(3, 4, 0.5)
+    assert power.power_for(0.5, np.hypot(3, 4) / np.sqrt(n)) == pytest.approx(0.80, abs=0.001)
+    assert power.power_for(0.3, np.sqrt(2 / 100)) == pytest.approx(NormalIndPower().power(0.3, 100, 0.05), abs=1e-6)
+    assert power.power_for(0, 1) == pytest.approx(0.05)
+
+
+def test_simulated_power_matches_the_formula_when_spread_barely_changes():
+    x = np.r_[np.zeros(500), np.ones(500)]  # a rate near 50%, where more buyers hardly changes the spread
+    n = power.n_per_arm_rates(0.5, 0.05)
+    assert power.simulated_power(x, x, 0.05, n, np.random.default_rng(8)) == pytest.approx(0.80, abs=0.015)
+    assert power.simulated_power(x, x, 0, n, np.random.default_rng(9)) == pytest.approx(0.05, abs=0.01)
+
+
+def test_lift_gap_matches_resampling_whole_customers(df):
+    small = df.groupby("arm").head(3000)
+    got = stats.lift_gap(small, n_boot=4000).set_index("arm").loc["mens"]
+    rng = np.random.default_rng(10)
+    t, k = (small.loc[small.arm == a, ["visit", "spend"]].to_numpy(float) for a in ("mens", "none"))
+    lift = lambda a, b: a.mean(axis=0) / b.mean(axis=0) - 1
+    draws = [np.subtract(*lift(t[rng.integers(0, len(t), len(t))], k[rng.integers(0, len(k), len(k))])[::-1]) for _ in range(4000)]
+    visit, spend = lift(t, k)
+    assert (got.visit_lift, got.spend_lift, got.gap) == pytest.approx((visit, spend, spend - visit))
+    lo, hi = np.quantile(draws, [0.025, 0.975])
+    assert (got.lo, got.hi) == pytest.approx((lo, hi), abs=0.12 * (hi - lo))
+
+
 def test_power_rejects_impossible_inputs():
     for call in (lambda: power.n_per_arm_means(1, 1, 0), lambda: power.n_per_arm_rates(0.99, 0.02)):
         with pytest.raises(ValueError):

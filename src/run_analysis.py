@@ -1,6 +1,7 @@
 """Run the whole analysis: data -> SQL -> estimates -> reports/results.json -> figures."""
 import json
 
+import numpy as np
 import pandas as pd
 
 from nudge import config as c, data, policy, power, stats
@@ -66,6 +67,40 @@ def follow_up(df):
     return out
 
 
+def lead_power(df):
+    """How large a lead for the matched policy each sample could detect, in profit per 1,000 customers.
+
+    The two policies differ only for women's-only buyers and both send one email, so the send cost cancels.
+    """
+    out = {}
+    for name, d in (("held_out", df[df.half == "B"]), ("all", df)):
+        g = d[d.affinity == "womens_only"]
+        r = stats.welch(g.loc[g.arm == "womens", "spend"], g.loc[g.arm == "mens", "spend"])
+        scale = 1000 * c.BASE_MARGIN * len(g) / len(d)
+        se = scale * r["se"]
+        out[name] = dict(lead=scale * r["diff"], se=se, detectable=power.mde_means(se, 0, 1))
+    for r in out.values():  # both samples are asked about the same lead: the held-out estimate
+        r["power_at_held_out_lead"] = power.power_for(out["held_out"]["lead"], r["se"])
+    return out
+
+
+def next_test(df, planned=0.50):
+    """What the proposed test can and cannot detect among women's-only buyers.
+
+    The held-out gap is a scenario, not a forecast: the other half points the opposite way.
+    """
+    g = df[df.affinity == "womens_only"]
+    base, new = (g.loc[g.arm == a, "spend"].to_numpy(float) for a in c.EMAILS)
+    sds = base.std(ddof=1), new.std(ddof=1)
+    n = power.n_per_arm_means(*sds, planned)
+    gap = -creative_by_half(df)["B"]["diff"]
+    se = float(np.hypot(*sds) / np.sqrt(n))
+    rng = np.random.default_rng(c.SEED)
+    return dict(planned_diff=planned, n_per_arm=n, held_out_gap=gap, n_for_held_out_gap=power.n_per_arm_means(*sds, gap),
+                power_at_held_out_gap=power.power_for(gap, se),
+                simulated_power={k: power.simulated_power(base, new, d, n, rng) for k, d in (("planned", planned), ("held_out_gap", gap))})
+
+
 def sd_all(df, arm):
     return float(df.loc[df.arm == arm, "spend"].std())
 
@@ -91,13 +126,13 @@ def main():
         validity={k: records(v) for k, v in validity.items()},
         srm=dict(chi2=chi2, p=p), omnibus=stats.omnibus_balance(df), balance=records(stats.balance_table(df)),
         arms=records(arms), effects=records(stats.effect_table(df)),
-        mens_vs_womens=stats.welch(m, w), cuped=records(stats.cuped_table(df)),
+        mens_vs_womens=stats.welch(m, w), lift_gap=records(stats.lift_gap(df)), cuped=records(stats.cuped_table(df)),
         segments=records(segs), segment_effects_b=records(stats.segment_effects(b, ["affinity", "customer_type"])),
         confirm=records(confirm_segments(b)),
         learned_rule=policy.learn_rule(a), policy_b=records(pv_b.table()), policy_all=records(pv_all.table()),
         policy_sql=records(sql_policy), grid=records(grid),
         break_even={k: float(pv_all.break_even_cost(k, c.BASE_MARGIN)) for k in ("mens_all", "womens_all")},
-        follow_up=follow_up(df),
+        follow_up=follow_up(df), lead_power=lead_power(df), next_test=next_test(df),
         cost_ceiling={k: cost_ceiling(pv_all, k, c.BASE_MARGIN) for k in ("mens_all", "womens_all")},
         group_baselines=group_baselines(df), creative_by_half=creative_by_half(df),
     )

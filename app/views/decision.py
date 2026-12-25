@@ -31,7 +31,9 @@ with left:
 with right:
     ui.findings([
         (ui.evidence("half", "Unsettled"), "Profit of the simple policy", "The held-out half alone does not rule out a small loss."),
-        (ui.evidence("no", "Not shown"), "Any gain from targeting", "The interval for its lead includes zero on both sets of customers."),
+        (ui.evidence("no", "Not shown"), "Any gain from targeting",
+         "The interval for its lead includes zero on both sets of customers, and neither set was large enough to rule out a modest gain. "
+         "The targeting rule set out in the plan chose the men's email for every group, so it matched the simple policy."),
     ], title="What remains uncertain")
 
 ui.section_gap()
@@ -54,6 +56,7 @@ ui.note("<b>This was a judgement call.</b> The recommendation uses all customers
 ui.section_gap()
 WHO = {"Women's-only buyers": "womens_only", "Men's-only buyers": "mens_only", "Buyers of both lines": "both", "All customers": "all"}
 ARM = {v: k for k, v in c.ARMS.items()}
+test = r["next_test"]
 with st.container(key="panel_next"):
     ui.heading("Plan the next test", "Uses the averages and spread measured in this experiment. It opens on the unanswered question: "
                "for women's-only buyers, is the women's or the men's email better?")
@@ -89,6 +92,13 @@ with st.container(key="panel_next"):
         st.altair_chart(charts.size_by_difference(pd.DataFrame({"mde": grid, "n": [size(d) for d in grid]}), pd.DataFrame({"mde": [mde], "n": [n]}),
                                                   "$.2f" if by_spend else ".1%"), theme=None, width="stretch")
         st.html('<p class="txt mut sm">Halving the difference you want to detect takes about four times as many customers.</p>')
+    ui.note(f"<b>What the proposed test can settle.</b> {test['n_per_arm']:,} women's-only buyers per group is enough only if a gap below "
+            f"{money(test['planned_diff'])} would not change the decision. The held-out half showed a gap of {money(test['held_out_gap'])}, and a test that size "
+            f"would detect a true gap like it about {test['power_at_held_out_gap']:.0%} of the time. Reliable detection needs about {round(test['n_for_held_out_gap'], -2):,} "
+            f"per group. {money(test['held_out_gap'])} is not a forecast: the other half pointed the opposite way. A result that isn't significant "
+            "would not prove that targeting has no value.")
+    ui.note(f"The sizes assume the spread of spending stays the same. If the gain comes from more buyers, spread rises too: in simulation, {test['n_per_arm']:,} per group "
+            f"detected a {money(test['planned_diff'])} gap about {test['simulated_power']['planned']:.0%} of the time, not 80%. Allow some extra.")
 
 ui.section_gap()
 floor = ceil(100 * c.BASE_COST / (everyone["mens_all"]["incremental_spend"] / 1000))

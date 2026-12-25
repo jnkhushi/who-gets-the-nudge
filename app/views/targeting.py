@@ -9,8 +9,8 @@ from ui.data import EVERYONE, HELD_OUT, c, profit_interval, require_results, sce
 from ui.format import money, money0, span
 from ui.theme import POLICY_TOKEN
 
-require_results()
-ui.page_title("Targeting strategy", "Compare sending to everyone, sending to some, and sending nothing. Targeting has not been shown to beat the simple policy.")
+r = require_results()
+ui.page_title("Targeting strategy", "Compare sending to everyone, sending to some, and sending nothing. Targeting was not shown to beat the simple policy, and this test was too small to rule out a modest gain.")
 st.session_state.setdefault("pick_margin", int(c.BASE_MARGIN * 100))
 st.session_state.setdefault("pick_cost", c.BASE_COST)
 with st.container(key="panel_assumptions"):
@@ -20,7 +20,7 @@ with st.container(key="panel_assumptions"):
                       help="Include creative work and the value of people who unsubscribe, not only the delivery fee.")
     sample = three.radio("Customers used", [HELD_OUT, EVERYONE], key="pick_sample", horizontal=True)
     st.html('<p class="txt mut sm">Spending is what the experiment observed; profit is a scenario built on your two assumptions. The held-out half is the '
-            "fair test for targeted policies, because they were designed on the other half.</p>")
+            "fair test for the targeted policies, because they were fixed before it was opened.</p>")
 
 t = scenario(sample, margin, cost)
 best = t.loc[t.profit.idxmax()]
@@ -52,6 +52,12 @@ with left:
              [[f'<div class="wrap">{x.label}</div>', f'<span class="big">{money0(x.vs_reference)}</span>', f'<span class="mut">{span(x.vs_lo, x.vs_hi, money0)}</span>',
                ui.evidence("yes", "Shown") if x.vs_lo > 0 else ui.evidence("no", "Worse" if x.vs_hi < 0 else "Not shown")]
               for x in t.itertuples() if x.policy != "mens_all"])
+    held, full = r["lead_power"]["held_out"], r["lead_power"]["all"]
+    ui.note(f"<b>Not shown does not mean no gain.</b> At a {c.BASE_MARGIN:.0%} margin, the held-out half could reliably detect a lead for the matched policy "
+            f"of about {money0(held['detectable'])}, and all customers about {money0(full['detectable'])}. If the true lead were {money0(held['lead'])}, "
+            f"the held-out half would find it only {held['power_at_held_out_lead']:.0%} of the time.")
+    ui.note("<b>The planned targeting rule chose the men's email for every group.</b> It is therefore the same as emailing everyone and could not beat it. "
+            "The two targeted policies here were added to the plan afterwards, before the held-out half was opened.")
 with right:
     ui.heading("When does the men's email to everyone pay?", f"By margin and cost per send. {sample}.")
 

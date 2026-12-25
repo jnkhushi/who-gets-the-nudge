@@ -4,7 +4,7 @@
 
 **[Open the live app](https://who-should-get-the-nudge-jnkhushi.streamlit.app)** · If it has been idle, press the wake-up button and allow about 30 seconds.
 
-**Recommendation: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet: it was not shown to earn more.**
+**Recommendation: send the men's email to everyone, provided a send costs less than about $0.19 all-in. Do not build targeting yet: it was not shown to earn more, though this test was too small to rule out a modest gain.**
 The $0.19 limit assumes the business keeps 40% of each dollar spent. Margin and send cost are not in the data, so check both first.
 The case rests on all 64,000 customers; [on the held-out half alone it is not conclusive](#how-the-pre-written-rule-turned-out).
 
@@ -41,14 +41,17 @@ All six results hold after Holm correction for testing six things at once.
 3. **Matching the email to past purchases changes visits, but not provably spend.** The women's email raised visits 5.3 points more
    among past women's-only buyers than among men's-only buyers. The matching difference in spend was $0.14, with an interval from −$0.54 to $0.82.
 4. **Targeting did not clearly beat the simple policy.** On customers held out from its design, the matched policy earned $50 more per 1,000
-   than the men's email for everyone, but the interval runs from −$32 to $133.
+   than the men's email for everyone, but the interval runs from −$32 to $133. That half could reliably detect only a lead of about $118,
+   and would find a true lead of $50 about 22% of the time. So a gain was not shown, and it was not ruled out.
+5. **The planned targeting rule chose the men's email for every group.** That makes it the same as emailing everyone, so it could not do better.
+   The matched policy was one of two alternatives [added to the plan](analysis_plan.md) before the held-out half was opened.
 
 ![Profit by policy](reports/figures/policies.png)
 
 | Hypothesis in the plan | Result |
 |---|---|
 | H1. Both emails raise visits | **Supported** |
-| H2. Visits rise by a larger percentage than spend | **Not supported.** With the men's email visits rose 72% and spend 118%; with the women's, 43% and 65% |
+| H2. The lift in visits is not matched by a proportional lift in spend | **Not supported.** With the men's email visits rose 72% and spend 118%; with the women's, 43% and 65%. The gaps are too uncertain to say which grew faster: 46 points (−7 to 121) and 22 points (−19 to 82) |
 | H3. A matching email works better | **Supported for visits, not shown for spend** |
 | H4. New customers respond differently | **Not shown.** 0.6 points in visits, interval −1.3 to 2.4 |
 
@@ -89,7 +92,19 @@ fixes my choices in advance but is not a blind pre-registration.
 ## What to test next
 
 For customers who only bought women's items in the past year, is the women's email or the men's email better? They are 45% of customers, and
-the two halves of the data disagree about the answer. Detecting a $0.50 difference in spend needs **13,107 customers per group**.
+the two halves of the data disagree about the answer.
+
+| True difference in spend per customer | Customers per group for 80% power | Chance of detecting it with 13,107 per group |
+|---|---|---|
+| $0.50 (the proposed target) | **13,107** | 80% |
+| $0.28 (the gap in the held-out half) | 41,468 | 35% |
+
+- **The proposed size fits only if a gap below $0.50 would not change the decision.** At a 40% margin, $0.50 is worth $0.20 per customer and $0.28 is worth $0.11.
+  The business should first decide what gain would justify running two campaigns.
+- **$0.28 is not a reliable estimate.** Its interval runs from −$0.18 to $0.74, the other half pointed the opposite way by $0.25, and all customers together show $0.02.
+- **A result that isn't significant would not prove that targeting has no value.**
+- **Allow some extra.** The formula assumes the spread of spending stays the same. In a simulation where the gain came from more buyers, 13,107 per group
+  detected a $0.50 gap about 73% of the time.
 
 ## Limits
 

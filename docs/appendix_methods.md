@@ -59,3 +59,19 @@ customer was randomly given every email.
 
 Customers per group = (1.96 + 0.84)² × (variance in group 1 + variance in group 2) ÷ (difference to detect)². Halving the difference takes four times
 the customers.
+
+The formula uses the spread measured in this experiment. If an email works by creating more buyers, the spread rises as well, so real power is a
+little lower: about 73% instead of 80% for the proposed test, from 20,000 simulated tests.
+
+## Power
+
+**What it is.** The chance that a test finds a real difference of a given size. A test with 35% power misses that difference about two times in three.
+
+**Why it matters here.** "Not shown" can mean there is no difference or that the test was too small to see it. The held-out half had 80% power only for
+a targeting lead of about $118 per 1,000 customers, more than twice the $50 it observed.
+
+## Comparing the lift in spend with the lift in visits
+
+Spend rose 118% and visits 72% with the men's email, but the same customers are behind both numbers, and spend is far noisier. Each of 10,000 bootstrap
+draws re-drew customers once and recalculated both lifts together. The gap is 46 points for the men's email (−7 to 121) and 22 for the
+women's (−19 to 82). Both intervals include zero, so neither can be said to have grown faster.

@@ -68,6 +68,33 @@ def test_learned_rule_uses_half_a_and_declines_when_sends_are_expensive(df):
     assert set(policy.learn_rule(a, cost=5).values()) == {"none"}
 
 
+def test_planned_rule_is_the_same_policy_as_emailing_everyone(results):
+    assert results["learned_rule"] == policy.POLICIES["mens_all"]["rule"]
+
+
+def test_lead_power_describes_the_published_lead(df, results):
+    fresh = run_analysis.lead_power(df)
+    for sample, key in (("held_out", "policy_b"), ("all", "policy_all")):
+        saved, m = results["lead_power"][sample], next(p for p in results[key] if p["policy"] == "matched")
+        assert saved == pytest.approx(fresh[sample])
+        assert saved["lead"] == pytest.approx(m["vs_reference"])
+        assert 2 * 1.96 * saved["se"] == pytest.approx(m["vs_hi"] - m["vs_lo"], rel=0.05)  # normal theory against the bootstrap
+        assert saved["detectable"] > saved["lead"]
+
+
+def test_next_test_is_consistent_with_the_planned_size(df, results):
+    saved, fresh = results["next_test"], run_analysis.next_test(df)
+    assert saved["n_per_arm"] == fresh["n_per_arm"] == next(
+        s["n_per_arm"] for f in results["follow_up"] if f["policy"] == "matched" for s in f["sizes"] if s["mde"] == 0.5)
+    assert saved["power_at_held_out_gap"] == pytest.approx(fresh["power_at_held_out_gap"])
+    assert saved["simulated_power"] == pytest.approx(fresh["simulated_power"])
+    assert saved["held_out_gap"] == pytest.approx(-results["creative_by_half"]["B"]["diff"])
+
+
+def test_lift_gap_intervals_include_zero_so_neither_metric_is_said_to_grow_faster(results):
+    assert all(x["lo"] < 0 < x["hi"] for x in results["lift_gap"])
+
+
 def test_confirmatory_interaction_equals_difference_of_differences(df):
     b = df[df.half == "B"]
     m = b[b.affinity.isin(["womens_only", "mens_only"])].groupby(["affinity", "arm"]).visit.mean()

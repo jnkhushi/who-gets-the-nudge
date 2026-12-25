@@ -118,6 +118,29 @@ def effect_table(df, n_boot=c.N_BOOT, seed=c.SEED):
     return out
 
 
+def lift_gap(df, n_boot=c.N_BOOT, seed=c.SEED):
+    """H2: percentage lift in spend minus percentage lift in visits, for each email.
+
+    Both lifts come from the same customers, so each draw resamples customers and recomputes the two together.
+    Comparing the two separate intervals by eye would ignore that link.
+    """
+    rng = np.random.default_rng(seed)
+    point, draws = {}, {}
+    for arm in c.ARMS:
+        cell = df[df.arm == arm].groupby(["visit", "spend"]).size().reset_index(name="customers")
+        values, counts = cell[["visit", "spend"]].to_numpy(float), cell.customers.to_numpy()
+        n = counts.sum()
+        point[arm] = counts @ values / n
+        draws[arm] = np.concatenate([rng.multinomial(n, counts / n, size=1000) @ values / n for _ in range(n_boot // 1000)])
+    rows = []
+    for arm in c.EMAILS:
+        visit, spend = point[arm] / point[c.CONTROL] - 1
+        ratio = draws[arm] / draws[c.CONTROL]
+        lo, hi = percentile_ci(ratio[:, 1] - ratio[:, 0])
+        rows.append(dict(arm=arm, visit_lift=float(visit), spend_lift=float(spend), gap=float(spend - visit), lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
 def cuped(y, x):
     """CUPED: subtract the part of y that pre-treatment x predicts. Theta is pooled over arms."""
     y = np.asarray(y, float)

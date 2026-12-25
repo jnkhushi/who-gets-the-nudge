@@ -5,6 +5,7 @@
 ## Recommendation
 
 **Send the men's email to all customers if a send costs less than about $0.19 all-in. Do not invest in targeting yet.**
+Targeting was not shown to earn more, but this test was too small to rule out a modest gain.
 The limit assumes a 40% margin. Finance should confirm the margin, and lifecycle marketing the true cost of a send, before launch.
 The case rests on all 64,000 customers. On the held-out half alone it is not conclusive (see Risks).
 
@@ -28,7 +29,8 @@ deviations. No values are missing or contradictory.
 | Conversion rate | +0.68 points (0.50 to 0.86) | +0.31 points (0.15 to 0.47) |
 
 Brackets are 95% intervals. All six pass Holm correction. The men's gain appears to come from more people buying; the
-average order did not grow. The men's email earned $0.35 more spend per customer than the women's ($0.03 to $0.66), a descriptive comparison that only just clears zero.
+average order did not grow. The estimated lifts for the men's email are 118% in spend and 72% in visits. The gap of 46 points
+has an interval from −7 to 121, so the data does not show which grew faster. The men's email earned $0.35 more spend per customer than the women's ($0.03 to $0.66), a descriptive comparison that only just clears zero.
 
 ![Effects](figures/effects.png)
 
@@ -54,6 +56,10 @@ Profit per 1,000 customers against sending nothing, at a 40% margin and $0.10 pe
 
 The matched policy has the highest estimate, but its lead over the men's email for everyone is $50 on the held-out half (−$32 to $133) and $3 on
 all customers. Targeting may be better, but this test does not show it, so it does not yet justify two campaigns and a targeting rule.
+Nor does it rule a gain out: the held-out half could reliably detect only a lead of about $118, and would find a true lead of $50 about 22% of the time.
+
+The targeting rule in the original plan chose the men's email for every group. It was therefore identical to emailing everyone and could not
+outperform it. The last two policies in the table were added to the plan before the held-out half was opened.
 
 ## Risks and limits
 
@@ -66,5 +72,9 @@ all customers. Targeting may be better, but this test does not show it, so it do
 ## Next experiment
 
 Randomise **women's-only buyers** (45% of customers) between the men's and women's email, with spend per customer as the primary metric.
-Detecting a $0.50 difference at 80% power and 5% significance needs 13,107 customers per group; $0.25 needs 52,427.
+Detecting a $0.50 difference at 80% power and 5% significance needs 13,107 customers per group. That size is right only if a smaller gap would
+not change the decision. The held-out half showed a gap of $0.28, which 13,107 per group would detect only 35% of the time; 41,468 would be needed.
+$0.28 is not a reliable estimate, because the other half pointed the opposite way. Agree the smallest gain worth acting on before choosing the
+size, and allow some extra: in simulation, 13,107 per group detected a $0.50 gap about 73% of the time. A result that isn't significant would
+not prove that targeting has no value.
 Add unsubscribe rate as a guardrail. There is no send-volume data, so the duration cannot be estimated yet.

@@ -16,6 +16,8 @@ CELLS = [
     PY("v['spend_distribution']"),
     MD("## 3. Effects against no email\n\nSix planned tests, Holm-adjusted together. `lo`/`hi` are standard intervals, `boot_lo`/`boot_hi` the bootstrap."),
     PY("stats.effect_table(df)[['metric','arm','mean_treat','mean_control','diff','lo','hi','boot_lo','boot_hi','rel_lift','p','p_holm']]"),
+    MD("### Did spend grow faster than visits? (H2)\n\nBoth lifts come from the same customers, so they are resampled together. Both intervals include zero, so the data can't say."),
+    PY("stats.lift_gap(df)"),
     MD("## 4. CUPED\n\nOnly pre-send columns are used. The variance reduction on spend is close to zero, so the unadjusted result stays the headline."),
     PY("stats.cuped_table(df)[['metric','arm','version','raw_diff','adj_diff','variance_reduction','ci_width_change']]"),
     MD("## 5. Segments: confirm on Half B\n\nHypotheses were committed after reading Half A only (`analysis_plan.md`, Version 2)."),
@@ -25,8 +27,12 @@ CELLS = [
     MD("## 6. Policy value\n\nThe rule learned on Half A picks the men's email everywhere, which makes it the blanket policy. The two alternatives are scored on Half B."),
     PY("print('Learned rule:', policy.learn_rule(df[df.half == 'A']))\ncells = policy.cells(df)\npolicy.PolicyValue(cells[cells.half == 'B']).table()"),
     PY("data.run_sql(con, '04_policy_value.sql', margin=c.BASE_MARGIN, cost=c.BASE_COST)['policy_value']  # independent check in SQL"),
+    MD("How large a lead could the matched policy have had without being noticed? `detectable` is the lead found 80% of the time. A lead that was not shown is not a lead that was ruled out."),
+    PY("pd.DataFrame(run_analysis.lead_power(df)).T"),
     MD("## 7. Size of the follow-up test\n\n`n_per_arm` randomises only the customers the two policies treat differently. `n_whole_base` randomises everyone and needs far more."),
     PY("pd.DataFrame([dict(policy=f['policy'], group=f['group'], **s) for f in run_analysis.follow_up(df) for s in f['sizes']])"),
+    MD("The proposed size suits a $0.50 gap. The held-out half's gap is shown as a scenario, not a forecast, because the other half points the opposite way."),
+    PY("run_analysis.next_test(df)"),
 ]
 
 if __name__ == "__main__":

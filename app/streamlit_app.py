@@ -20,14 +20,25 @@ pages = [
     st.Page("views/decision.py", title="Decision workspace", icon=":material/fact_check:"),
 ]
 here = st.navigation(pages, position="hidden")
+CREDIT = ('<div class="railfoot">Khushi Jain<br><a href="https://github.com/jnkhushi/who-gets-the-nudge" target="_blank">'
+          "Code and methods on GitHub</a></div>")
 with st.sidebar:
     st.html('<div class="brand">Who Should Get the Nudge<small>Email experiment, 2008</small></div>')
     for p in pages:
         with st.container(key="nav_current" if p.title == here.title else f"nav_{p.title.split()[0].lower()}"):
             st.page_link(p)
-    st.html('<div class="railfoot">Khushi Jain<br><a href="https://github.com/jnkhushi/who-gets-the-nudge" target="_blank">Code and methods on GitHub</a></div>')
+    st.html(CREDIT)
+
+# Phones: a labelled menu replaces the sidebar (style.css shows one or the other). A new key per page makes it open on that page.
+with st.container(key="phone_nav"):
+    titles = [p.title for p in pages]  # compare names: page objects are new on every run
+    chosen = st.selectbox("Go to page", titles, index=titles.index(here.title), key=f"goto_{here.title}")
+if chosen != here.title:
+    st.switch_page(pages[titles.index(chosen)])
 
 with st.container(key="topbar", horizontal=True, vertical_alignment="center"):
     st.html(f'<div class="context"><b>Men\'s and women\'s email test</b><span>Completed</span><span>{results["n"]:,} customers</span></div>')
     st.radio("Theme", ["Light", "Dark"], key="theme", horizontal=True, label_visibility="collapsed", width="content")
 here.run()
+with st.container(key="phone_credit"):
+    st.html(CREDIT)

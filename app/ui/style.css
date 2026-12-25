@@ -26,6 +26,15 @@ header.stAppHeader button,header.stAppHeader svg,header.stAppHeader a{color:var(
 .st-key-topbar{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
 .st-key-topbar [data-testid=stRadio]{margin-left:auto}
 
+/* Phones get a labelled page menu; wider screens keep the sidebar */
+.st-key-phone_nav,.st-key-phone_credit,[data-testid=stLayoutWrapper]:has(>.st-key-phone_nav,>.st-key-phone_credit){display:none}
+@media (max-width:768px){
+ .st-key-phone_nav,.st-key-phone_credit,[data-testid=stLayoutWrapper]:has(>.st-key-phone_nav,>.st-key-phone_credit){display:flex}
+ [data-testid=stSidebar],[data-testid=stExpandSidebarButton]{display:none!important}
+ .st-key-phone_nav [data-baseweb=select]>div{min-height:44px;align-items:center;border-color:var(--ink3)!important;font-weight:500}
+ .st-key-phone_credit .railfoot{padding-left:0}
+}
+
 /* Type */
 .t1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.012em;margin:0 0 8px;text-wrap:balance;max-width:26em;padding:0;color:var(--ink)}
 .t1.s{font-size:23px}.t2{font-size:16px;line-height:1.35;font-weight:600;margin:0;padding:0;color:var(--ink)}

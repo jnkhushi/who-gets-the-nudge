@@ -4,7 +4,7 @@ import streamlit as st
 
 from ui import components as ui
 from ui.data import BREAK_EVEN_SPEND, c, effect, require_results
-from ui.format import lift, money, p_value, percent, points, signed, span
+from ui.format import MINUS, lift, money, p_value, percent, points, signed, span
 
 r = require_results()
 ui.page_title("Experiment analysis", "How each email changed behaviour, and how sure we can be.")
@@ -32,6 +32,11 @@ with st.container(key="panel_effect"):
                + ui.tip("95% intervals", "A range that would contain the true effect in about 95 of 100 repeats of this experiment.") + "."
                + ("" if metric == "spend" and not relative else " The men's against women's comparison was planned for the difference in spend only."))
     ui.interval_plot(rows, domain, ticks, fmt, "Lift against no email" if relative else f"Difference in {name}")
+    if relative and metric != "conversion":
+        gaps = {x["arm"]: x for x in r["lift_gap"]}
+        gap = lambda a: f"{gaps[a]['gap'] * 100:.0f} points ({span(gaps[a]['lo'] * 100, gaps[a]['hi'] * 100, lambda v: f'{v:.0f}'.replace('-', MINUS))})"
+        ui.note("<b>Did spend grow faster than visits?</b> The data can't say. The estimated lift in spend is larger than the lift in visits by "
+                f"{gap('mens')} for the men's email and {gap('womens')} for the women's, and both 95% intervals include zero.")
 
 ui.section_gap()
 left, right = st.columns(2, gap="large")

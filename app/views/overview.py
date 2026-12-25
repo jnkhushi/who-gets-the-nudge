@@ -15,7 +15,7 @@ main, side = st.columns([2.1, 1], gap="large")
 with main:
     st.html(f'<h1 class="t1">Send the men\'s email to everyone, if a send costs less than about {money(r["cost_ceiling"]["mens_all"])}</h1>'
             f'<p class="lede">It added {money(mens["diff"])} of spend per customer over two weeks. Choosing the email by past purchases was '
-            'not shown to earn more, so targeting should wait for another test.</p>'
+            'not shown to earn more, but this test was too small to rule out a useful gain.</p>'
             f'<p class="txt mut sm" style="margin-top:14px">The cost limit assumes the business keeps {c.BASE_MARGIN:.0%} of each dollar spent. '
             "That margin is an assumption, not something the experiment measured.</p>")
     with st.container(key="panel_effect"):
@@ -57,7 +57,8 @@ with left:
         (ui.evidence("yes", "Visits only"), "Past purchases change who visits", "No matching difference in spend was shown."),
         (ui.evidence("no", "Not shown"), "Targeting beats one email for everyone",
          f"On held-out customers its lead was {money0(matched['vs_reference'])} per 1,000 customers, with an interval from "
-         f"{money0(matched['vs_lo'])} to {money0(matched['vs_hi'])}."),
+         f"{money0(matched['vs_lo'])} to {money0(matched['vs_hi'])}. That half could reliably detect only a lead of about "
+         f"{money0(r['lead_power']['held_out']['detectable'])}, so a smaller gain remains possible."),
     ], title="What was learned")
 with right:
     ui.findings([
